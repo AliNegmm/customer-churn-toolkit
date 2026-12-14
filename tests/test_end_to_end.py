@@ -25,6 +25,9 @@ def test_init_run_and_score_on_new_data(bank_csv, tmp_path):
                  "figures/campaign-dark.png"]:
         assert (out_dir / name).exists(), name
     summary = json.loads((out_dir / "summary.json").read_text())
+    dash = json.loads((out_dir / "dashboard.json").read_text(encoding="utf-8"))  # data for the live dashboard
+    assert dash["customers"]["n"] == summary["overview"]["customers"]
+    assert dash["customers"]["churned"].count("1") == summary["overview"]["churned"]
     best = {m["model"]: m for m in summary["model"]["metrics"]}[summary["model"]["best"]]
     assert best["roc_auc"] > 0.65
     assert summary["campaign"]["best_net_value"] >= summary["campaign"]["everyone_net_value"]

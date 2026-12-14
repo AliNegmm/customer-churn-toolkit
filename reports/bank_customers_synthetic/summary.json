@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T10:51:08+00:00",
-  "project": "Bank customers synthetic",
+  "generated_at": "2026-12-14T14:38:35+00:00",
+  "project": "Retail bank customers (simulated)",
   "data_path": "data/examples/bank_customers_synthetic.csv",
   "overview": {
     "customers": 8000,

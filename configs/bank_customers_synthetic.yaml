@@ -3,8 +3,10 @@
 #   python -m churnkit run --config configs/bank_customers_synthetic.yaml
 
 project:
-  name: "Bank customers synthetic"
-  description: ""
+  name: "Retail bank customers (simulated)"
+  description: >
+    Simulated customers of an Egyptian retail bank, made by examples/make_bank_data.py (not real
+    people). `exited` says whether they closed their account; `monthly_fees_egp` is used as monthly revenue.
 
 data:
   path: "data/examples/bank_customers_synthetic.csv"
@@ -40,3 +42,4 @@ output:
   dir: "reports/bank_customers_synthetic"
   figures: true
   powerbi: true
+  web: "docs/data/bank_customers_synthetic.json"   # data for the live dashboard (docs/index.html)

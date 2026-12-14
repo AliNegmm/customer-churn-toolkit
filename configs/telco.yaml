@@ -42,3 +42,4 @@ output:
   dir: "reports/telco"
   figures: true
   powerbi: true
+  web: "docs/data/telco.json"        # data for the live dashboard (docs/index.html)

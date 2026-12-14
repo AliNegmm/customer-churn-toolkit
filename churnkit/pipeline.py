@@ -9,7 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from . import analysis, business, charts, model, report
+from . import analysis, business, charts, model, report, web
 from .data import TARGET, Dataset, band, prepare
 
 CSV_ENCODING = "utf-8-sig"  # opens cleanly in Excel and Power BI
@@ -102,6 +102,12 @@ def run(cfg: dict, quiet: bool = False) -> dict:
         powerbi_customers(ds, score, cfg).to_csv(out / "powerbi" / "customers.csv", index=False,
                                                  encoding=CSV_ENCODING)
         long.to_csv(out / "powerbi" / "segments.csv", index=False, encoding=CSV_ENCODING)
+
+    # data file for the live dashboard (docs/index.html): output.web sets where; default is next to the report
+    web_path = cfg["output"].get("web") or (out / "dashboard.json")
+    web.write(web_path, web.build(
+        cfg, y, score, ds.df[ds.revenue].to_numpy(dtype=float) if ds.revenue else None, ov, res.metrics, res.best,
+        ranking, long, watch, ds.id_col))
 
     joblib.dump({"pipeline": res.fitted, "numeric": ds.numeric, "categorical": ds.categorical,
                  "id_column": ds.id_col, "model": res.best}, out / "model.joblib")

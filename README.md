@@ -6,12 +6,21 @@
 
 **Find out which customers are about to leave, how much revenue leaves with them, and which ones are worth paying to keep. Works on any customer table with a single config file.**
 
+### ▶ [Open the live dashboard](https://alinegmm.github.io/customer-churn-toolkit/)
+
+Move the margin, offer cost and success rate and watch the best campaign size change. Switch between the two demo datasets, or upload the `customers.csv` the toolkit writes for your own data.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/dashboard-dark.png">
+  <img alt="Live churn dashboard: churn rate, revenue lost, best campaign and revenue at risk, with the campaign net value curve and assumption sliders" src="docs/img/dashboard.png">
+</picture>
+
 Most churn projects stop at "the model scores 0.84 AUC". This one goes on to the questions a business asks next: *how much money is at stake, who should get a retention offer, and is the campaign worth running?*
 
 - **Reusable template.** Point a YAML config at a new CSV or Excel file (or let `init` write the config for you) and you get the full analysis, with no code changes.
 - **Honest numbers.** Every customer's churn score comes from a model that never saw that customer (out-of-fold cross-validation), so the campaign backtest isn't flattered by overfitting.
 - **Finance built in.** Margin, offer cost, success rate and time horizon are explicit assumptions in the config, and the report turns them into a net value for every possible campaign size.
-- **Ready for BI.** The outputs include a written report, CSV tables, Power BI-ready files with DAX measures, and the same KPIs written in SQL.
+- **Ready for BI.** The outputs include a written report, CSV tables, Power BI-ready files with DAX measures, the same KPIs written in SQL, and a live web dashboard.
 
 ---
 
@@ -97,6 +106,7 @@ python -m churnkit score --config configs/my_customers.yaml --input data/new_cus
 | `tables/` | Segment churn, column strength, model metrics, feature importance, risk groups, and the campaign curve. |
 | `powerbi/` | Tidy tables with generic column names, for the DAX measures in [`powerbi/measures.dax`](powerbi/measures.dax) ([guide](docs/powerbi.md)). |
 | `summary.json` | Every headline number, in a machine-readable form. |
+| `dashboard.json` | Data for the live dashboard in [`docs/`](docs/index.html): every customer's score, revenue and outcome (no IDs) plus the top of the watch list (with IDs). Set `output.web` in the config to write it somewhere else, e.g. `docs/data/`. Check what it contains before you publish it. |
 | `model.joblib` | The trained model, used by `score` (not committed to git). |
 
 ## How it works
@@ -120,6 +130,13 @@ flowchart LR
    It compares the result with picking the same number of customers at random, and with contacting everyone.
 5. **Act.** Active customers are ranked by `churn score × revenue` for the watch list.
 
+## Live dashboard
+
+[`docs/index.html`](docs/index.html) is a static page (no build step, no server) published with GitHub Pages from the `docs/` folder. It recomputes the campaign backtest in the browser with the same formula as `business.py`, so the sliders give exactly the numbers the Python report would. Two ways to use it with your own data:
+
+- **Upload** `reports/<project>/powerbi/customers.csv` (or any CSV with `churned`, `churn_score` and optional `revenue` and `customer_id` columns) with the *Upload scores* button. The file stays in the browser.
+- **Publish your own copy**: set `output.web: "docs/data/<name>.json"` in your config, add the file to `docs/data/demos.json`, and turn on GitHub Pages for `docs/`.
+
 ## SQL version
 
 [`sql/churn_kpis.sql`](sql/churn_kpis.sql) has the headline KPIs, segment churn with each segment's share of lost revenue, tenure bands with a running total, and a top-10 ranking. It uses CTEs, `CASE` and window functions. Only the mapping view at the top needs editing for a new dataset. A test checks that the SQL results match the Python results.
@@ -142,20 +159,24 @@ customer-churn-toolkit/
 │   ├── report.py           # writes REPORT.md
 │   ├── pipeline.py         # runs everything and writes the outputs
 │   ├── scaffold.py         # `init`: writes a config for a new file
+│   ├── web.py              # data for the live dashboard
 │   └── __main__.py         # command line: init / run / score / sql
 ├── configs/                # one YAML file per dataset
 ├── data/                   # demo data (see data/README.md)
+├── docs/                   # live dashboard (GitHub Pages) and the Power BI guide
 ├── examples/               # synthetic bank data generator
 ├── powerbi/measures.dax    # DAX measures for the Power BI export
 ├── reports/                # generated reports (committed so you can browse them)
 ├── sql/churn_kpis.sql      # the KPIs in SQL
-└── tests/                  # pytest: config, cleaning, maths, SQL parity, end-to-end on new data
+└── tests/                  # pytest: config, cleaning, maths, SQL parity, end-to-end on new data;
+                            # tests/web: the dashboard's maths checked against the Python report (node --test)
 ```
 
 ## Tests
 
 ```bash
 python -m pytest
+node --test "tests/web/*.test.mjs"    # the dashboard's maths, against the Python results
 ```
 
 The tests cover config checks, cleaning rules, the campaign maths (checked against a hand calculation), agreement between the SQL and Python results, and an end-to-end run on a dataset the toolkit has never seen: `init`, then `run`, then `score`. GitHub Actions runs them on every push.

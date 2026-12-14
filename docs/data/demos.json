@@ -1,0 +1,4 @@
+[
+  { "file": "telco.json", "label": "Telco (IBM sample)" },
+  { "file": "bank_customers_synthetic.json", "label": "Retail bank (simulated)" }
+]

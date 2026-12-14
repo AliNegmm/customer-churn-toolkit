@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Churn &amp; Revenue at Risk · Live dashboard</title>
+  <meta name="description" content="Interactive churn dashboard: who is about to leave, how much revenue is at stake, and which customers are worth a retention offer. Move the assumptions and the campaign recalculates.">
+  <script>
+    try { var t = localStorage.getItem("theme"); } catch (e) {}
+    document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Ccircle cx='13' cy='12' r='4' fill='white'/%3E%3Cpath d='M6 24c0-4 3-6 7-6s7 2 7 6' fill='white'/%3E%3Cpath d='M21 13h6m-2.5-2.5L27 13l-2.5 2.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/kit.css">
+  <style>
+    .actions select { min-width: 200px; }
+    .best-box { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; margin-top: 4px; }
+    .best-box span:nth-child(even) { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .best-box .net { border-top: 1px solid var(--line); padding-top: 6px; }
+    .field select { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Live dashboard · Customer churn toolkit</div>
+        <h1>Who is about to leave, and who is worth keeping?</h1>
+        <p class="lead">Churn scores from the toolkit's model, turned into money: how much revenue is leaving, which customers to call first,
+          and how big a retention campaign pays. Move the assumptions and everything recalculates.</p>
+      </div>
+      <div class="actions">
+        <select id="demo" aria-label="Dataset"></select>
+        <button class="btn primary" id="upload" type="button"></button>
+        <a class="btn icon" id="repo" href="https://github.com/AliNegmm/customer-churn-toolkit" aria-label="Source code on GitHub"></a>
+        <button class="btn icon" id="theme" type="button"></button>
+      </div>
+    </header>
+
+    <div class="notice" id="notice"></div>
+
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <div class="layout">
+      <main class="stack">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Is a retention campaign worth it?</h2><p class="note" id="curve-note"></p></div></div>
+          <div class="chart tall"><canvas id="c-curve" role="img" aria-label="Net value of a retention campaign by share of customers contacted"></canvas></div>
+        </section>
+
+        <div class="cols-2">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Churn rate by risk group</h2><p class="note" id="groups-note"></p></div></div>
+            <div class="chart short"><canvas id="c-groups" role="img" aria-label="Churn rate in each tenth of customers, riskiest first"></canvas></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Churners reached</h2><p class="note" id="capture-note"></p></div></div>
+            <div class="chart short"><canvas id="c-capture" role="img" aria-label="Share of churners reached when contacting the riskiest customers first"></canvas></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2 id="seg-title">Where churn concentrates</h2><p class="note" id="seg-note"></p></div>
+            <label class="field" style="min-width:220px">Column<select id="feature"></select></label>
+          </div>
+          <div class="chart"><canvas id="c-seg" role="img" aria-label="Churn rate by segment"></canvas></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><h2>Watch list</h2><p class="note" id="watch-note"></p></div></div>
+          <div id="watch"></div>
+          <details class="method">
+            <summary>How it works</summary>
+            <ul>
+              <li><b>Churn scores</b> come from the toolkit's model, scored out-of-fold: each customer's score comes from a model that never saw that customer, so the backtest isn't flattered by overfitting.</li>
+              <li><b>Campaign backtest</b>: customers are ranked from riskiest to safest. For each campaign size, <b>value kept</b> = revenue of the customers who actually left among those contacted × gross margin × success rate × months of value; <b>cost</b> = customers contacted × cost per offer; <b>net value</b> = value kept − cost.</li>
+              <li><b>Random</b> shows the same campaign with customers picked at random: the gap is what the model is worth.</li>
+              <li><b>Watch list</b>: customers who are still active, ranked by score × monthly revenue (expected revenue at risk). High risk = score of 50% or more.</li>
+              <li>To use your own data: run <span class="kbd">python -m churnkit run --config your.yaml</span>, then upload <span class="kbd">reports/&lt;project&gt;/powerbi/customers.csv</span> here, or any CSV with <span class="kbd">churned</span>, <span class="kbd">churn_score</span> and (optionally) <span class="kbd">revenue</span> and <span class="kbd">customer_id</span> columns.</li>
+            </ul>
+          </details>
+        </section>
+      </main>
+
+      <aside class="panel controls sticky" aria-label="Assumptions">
+        <h3>Campaign assumptions</h3>
+        <div id="sliders"></div>
+        <h3>Best campaign size</h3>
+        <div class="best-box" id="best"></div>
+        <div style="margin-top:16px"><button class="btn" id="reset" type="button"></button></div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span id="source"></span>
+      <span>Built by <a href="https://github.com/AliNegmm">Ali Negm</a> · <a href="https://github.com/AliNegmm/customer-churn-toolkit">Source and full report</a></span>
+    </footer>
+  </div>
+
+  <script src="assets/vendor/chart.umd.min.js"></script>
+  <script src="assets/kit.js"></script>
+  <script src="assets/churn.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

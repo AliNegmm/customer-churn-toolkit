@@ -41,7 +41,7 @@ DEFAULTS: dict[str, Any] = {
         "max_categories": 30,
     },
     "model": {"folds": 5, "random_state": 42, "selection_metric": "roc_auc"},
-    "output": {"dir": "reports", "figures": True, "powerbi": True},
+    "output": {"dir": "reports", "figures": True, "powerbi": True, "web": None},
 }
 
 REQUIRED_DATA_KEYS = ("path", "id_column", "target_column")
