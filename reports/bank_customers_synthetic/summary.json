@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-14T10:51:08+00:00",
+  "project": "Bank customers synthetic",
+  "data_path": "data/examples/bank_customers_synthetic.csv",
+  "overview": {
+    "customers": 8000,
+    "churned": 1021,
+    "churn_rate": 0.127625,
+    "revenue_per_period": 1177267.9500000002,
+    "churned_revenue_per_period": 157251.59000000003,
+    "churned_revenue_share": 0.1335733211797705,
+    "churned_revenue_per_year": 1887019.0800000003,
+    "avg_revenue_churned": 154.0172282076396,
+    "avg_revenue_stayed": 146.1550881215074
+  },
+  "model": {
+    "best": "Logistic regression",
+    "metrics": [
+      {
+        "model": "Logistic regression",
+        "roc_auc": 0.7365380035447044,
+        "pr_auc": 0.2978731053661523,
+        "brier": 0.10139712570733699,
+        "top_decile_lift": 2.8109696376101865
+      },
+      {
+        "model": "Gradient boosting",
+        "roc_auc": 0.7119855438710143,
+        "pr_auc": 0.2594966435275152,
+        "brier": 0.10506322515961074,
+        "top_decile_lift": 2.497551420176298
+      }
+    ],
+    "folds": 5,
+    "holdout_auc": 0.7481701219169616
+  },
+  "top_features": [
+    {
+      "feature": "months_with_bank",
+      "auc_drop": 0.06947851002865331,
+      "auc_drop_std": 0.01254589401485267
+    },
+    {
+      "feature": "complaints_last_year",
+      "auc_drop": 0.06716085173324346,
+      "auc_drop_std": 0.006993185417329709
+    },
+    {
+      "feature": "salary_account",
+      "auc_drop": 0.04973268161132647,
+      "auc_drop_std": 0.0073200443550033335
+    },
+    {
+      "feature": "products_held",
+      "auc_drop": 0.0348531939996629,
+      "auc_drop_std": 0.007901702290545145
+    },
+    {
+      "feature": "main_channel",
+      "auc_drop": 0.013472891735490766,
+      "auc_drop_std": 0.003788975902454007
+    }
+  ],
+  "campaign": {
+    "best_share_contacted": 0.29,
+    "best_customers_contacted": 2320,
+    "best_churners_reached": 604,
+    "best_share_of_churners": 0.5915768854064642,
+    "best_net_value": 118385.48960000003,
+    "best_value_kept": 211185.48960000003,
+    "best_cost": 92800.0,
+    "random_net_value_same_size": 5702.395975999985,
+    "everyone_net_value": 19663.43439999991,
+    "everyone_cost": 320000.0
+  },
+  "risk": {
+    "active_customers": 6979,
+    "high_risk_customers": 45,
+    "medium_risk_customers": 553,
+    "expected_revenue_at_risk_per_period": 119664.23999999999,
+    "expected_revenue_at_risk_per_year": 1435970.88,
+    "high_risk_revenue_per_period": 10066.460000000001
+  },
+  "assumptions": {
+    "currency": "EGP",
+    "periods_per_year": 12,
+    "gross_margin": 0.6,
+    "retention_offer_cost": 40,
+    "offer_success_rate": 0.3,
+    "value_horizon_periods": 12
+  },
+  "data_quality": {
+    "rows_in": 8000,
+    "duplicate_ids_removed": 0,
+    "missing_target_removed": 0,
+    "numeric_missing": {
+      "avg_balance_egp": {
+        "missing": 25,
+        "blank": 25,
+        "not_a_number": 0
+      }
+    },
+    "categorical_missing": {
+      "main_channel": 15
+    },
+    "revenue_missing_set_to_zero": 0,
+    "rows_out": 8000,
+    "numeric_columns": [
+      "age",
+      "months_with_bank",
+      "products_held",
+      "complaints_last_year",
+      "avg_balance_egp",
+      "monthly_fees_egp"
+    ],
+    "categorical_columns": [
+      "main_channel",
+      "salary_account",
+      "has_credit_card",
+      "governorate"
+    ],
+    "columns_left_out": {},
+    "churn_rate": 0.127625
+  }
+}

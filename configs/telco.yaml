@@ -1,0 +1,44 @@
+# Demo config: IBM's Telco Customer Churn sample (7,043 customers of a phone & internet provider).
+# Copy this file for your own data, or generate a starter one with:
+#   python -m churnkit init path/to/your_file.csv --id <id column> --target <churn column>
+
+project:
+  name: "Telco customer churn"
+  description: >
+    IBM sample dataset of a home phone and internet provider. Each row is a customer; `Churn`
+    says whether they left in the last month. `MonthlyCharges` is used as monthly revenue.
+
+data:
+  path: "data/raw/telco_customer_churn.csv"
+  id_column: "customerID"
+  target_column: "Churn"
+  positive_label: "Yes"              # the value in Churn that means "left"
+  revenue_column: "MonthlyCharges"   # recurring revenue per customer per month
+  tenure_column: "tenure"            # months as a customer
+  numeric_columns: []                # empty = detect automatically
+  categorical_columns: []            # empty = detect automatically
+  exclude_columns: []
+
+business:                            # ASSUMPTIONS: replace with real figures from finance/marketing
+  currency: "USD"
+  periods_per_year: 12               # revenue_column is monthly
+  gross_margin: 0.60                 # share of revenue left after direct costs
+  retention_offer_cost: 40           # cost per customer contacted (discount + contact cost)
+  offer_success_rate: 0.30           # share of would-be churners the offer keeps
+  value_horizon_periods: 12          # a kept customer is valued at 12 more months
+
+analysis:
+  tenure_bands: [0, 6, 12, 24, 36, 48, 60, 72]
+  tenure_label: "Tenure (months)"
+  segment_charts: 6                  # how many segment charts to draw
+  min_segment_share: 0.02            # hide segments smaller than 2% of customers in charts
+
+model:
+  folds: 5
+  random_state: 42
+  selection_metric: roc_auc          # or pr_auc
+
+output:
+  dir: "reports/telco"
+  figures: true
+  powerbi: true

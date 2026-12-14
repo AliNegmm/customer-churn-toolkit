@@ -1,0 +1,34 @@
+// churnkit DAX measures
+// Load reports/<project>/powerbi/customers.csv as a table named  customers  then add each measure
+// below with  Modeling > New measure.  Column names are generic, so these work for any dataset.
+
+Customers = COUNTROWS ( customers )
+
+Churned Customers = CALCULATE ( [Customers], customers[churned] = 1 )
+
+Churn Rate = DIVIDE ( [Churned Customers], [Customers] )
+
+Revenue = SUM ( customers[revenue] )
+
+Churned Revenue = CALCULATE ( [Revenue], customers[churned] = 1 )
+
+Churned Revenue Share = DIVIDE ( [Churned Revenue], [Revenue] )
+
+// Set 12 for monthly revenue, 1 for yearly
+Annual Revenue Lost = [Churned Revenue] * 12
+
+Active Customers = CALCULATE ( [Customers], customers[churned] = 0 )
+
+High Risk Customers = CALCULATE ( [Active Customers], customers[risk_band] = "High" )
+
+High Risk Share = DIVIDE ( [High Risk Customers], [Active Customers] )
+
+// Score-weighted revenue of customers who are still active
+Expected Revenue at Risk =
+SUMX (
+    FILTER ( customers, customers[churned] = 0 ),
+    customers[churn_score] * customers[revenue]
+)
+
+Average Churn Score (Active) =
+CALCULATE ( AVERAGE ( customers[churn_score] ), customers[churned] = 0 )

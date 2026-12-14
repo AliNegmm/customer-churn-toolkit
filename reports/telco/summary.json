@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-14T10:51:02+00:00",
+  "project": "Telco customer churn",
+  "data_path": "data/raw/telco_customer_churn.csv",
+  "overview": {
+    "customers": 7043,
+    "churned": 1869,
+    "churn_rate": 0.2653698707936959,
+    "revenue_per_period": 456116.6,
+    "churned_revenue_per_period": 139130.85,
+    "churned_revenue_share": 0.3050335155528214,
+    "churned_revenue_per_year": 1669570.2000000002,
+    "avg_revenue_churned": 74.44133226324237,
+    "avg_revenue_stayed": 61.26512369540008
+  },
+  "model": {
+    "best": "Logistic regression",
+    "metrics": [
+      {
+        "model": "Logistic regression",
+        "roc_auc": 0.8449119387942717,
+        "pr_auc": 0.6538572306362986,
+        "brier": 0.13561734888848873,
+        "top_decile_lift": 2.8637131244223935
+      },
+      {
+        "model": "Gradient boosting",
+        "roc_auc": 0.841206433451366,
+        "pr_auc": 0.6547733726160598,
+        "brier": 0.137083728356727,
+        "top_decile_lift": 2.8476549199863808
+      }
+    ],
+    "folds": 5,
+    "holdout_auc": 0.8464896458369876
+  },
+  "top_features": [
+    {
+      "feature": "tenure",
+      "auc_drop": 0.1760335960072678,
+      "auc_drop_std": 0.012256842216991554
+    },
+    {
+      "feature": "InternetService",
+      "auc_drop": 0.03771450509516818,
+      "auc_drop_std": 0.004536855510899972
+    },
+    {
+      "feature": "Contract",
+      "auc_drop": 0.03708137375930407,
+      "auc_drop_std": 0.00482190628475821
+    },
+    {
+      "feature": "MonthlyCharges",
+      "auc_drop": 0.027630407514173404,
+      "auc_drop_std": 0.0021951214794151473
+    },
+    {
+      "feature": "TotalCharges",
+      "auc_drop": 0.013462728653743594,
+      "auc_drop_std": 0.003760209235680831
+    }
+  ],
+  "campaign": {
+    "best_share_contacted": 0.39,
+    "best_customers_contacted": 2747,
+    "best_churners_reached": 1457,
+    "best_share_of_churners": 0.7795612627073302,
+    "best_net_value": 134462.33199999965,
+    "best_value_kept": 244342.33199999965,
+    "best_cost": 109880.0,
+    "random_net_value_same_size": 7333.642069004447,
+    "everyone_net_value": 18802.635999999417,
+    "everyone_cost": 281720.0
+  },
+  "risk": {
+    "active_customers": 5174,
+    "high_risk_customers": 535,
+    "medium_risk_customers": 955,
+    "expected_revenue_at_risk_per_period": 68301.26,
+    "expected_revenue_at_risk_per_year": 819615.1199999999,
+    "high_risk_revenue_per_period": 42708.25
+  },
+  "assumptions": {
+    "currency": "USD",
+    "periods_per_year": 12,
+    "gross_margin": 0.6,
+    "retention_offer_cost": 40,
+    "offer_success_rate": 0.3,
+    "value_horizon_periods": 12
+  },
+  "data_quality": {
+    "rows_in": 7043,
+    "duplicate_ids_removed": 0,
+    "missing_target_removed": 0,
+    "numeric_missing": {
+      "TotalCharges": {
+        "missing": 11,
+        "blank": 11,
+        "not_a_number": 0
+      }
+    },
+    "categorical_missing": {},
+    "revenue_missing_set_to_zero": 0,
+    "rows_out": 7043,
+    "numeric_columns": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categorical_columns": [
+      "gender",
+      "SeniorCitizen",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod"
+    ],
+    "columns_left_out": {},
+    "churn_rate": 0.2653698707936959
+  }
+}
